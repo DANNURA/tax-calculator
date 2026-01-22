@@ -1,0 +1,94 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "name": "Jollof Rice Meal",
+      "price": 1500,
+      "vatRate": 7.5,
+      "category": "food",
+      "description": "Traditional Nigerian jollof rice with chicken",
+      "location": "Lagos"
+    },
+    {
+      "id": 2,
+      "name": "Ankara Fabric (6 yards)",
+      "price": 8000,
+      "vatRate": 7.5,
+      "category": "clothing",
+      "description": "Authentic Nigerian Ankara fabric",
+      "location": "Abuja"
+    },
+    {
+      "id": 3,
+      "name": "Pounded Yam & Egusi Soup",
+      "price": 2500,
+      "vatRate": 0,
+      "category": "food",
+      "description": "Traditional Nigerian meal",
+      "location": "Ibadan"
+    },
+    {
+      "id": 4,
+      "name": "Smartphone",
+      "price": 120000,
+      "vatRate": 7.5,
+      "category": "electronics",
+      "description": "Latest smartphone",
+      "location": "Lagos"
+    },
+    {
+      "id": 5,
+      "name": "Medical Consultation",
+      "price": 5000,
+      "vatRate": 0,
+      "category": "medical services",
+      "description": "Doctor consultation fee",
+      "location": "Port Harcourt"
+    },
+    {
+      "id": 6,
+      "name": "Bank Transfer Fee",
+      "price": 50,
+      "vatRate": 0,
+      "category": "financial services",
+      "description": "Interbank transfer charge",
+      "location": "Nationwide"
+    },
+    {
+      "id": 7,
+      "name": "Hotel Room (1 night)",
+      "price": 25000,
+      "vatRate": 7.5,
+      "category": "accommodation",
+      "description": "Standard hotel room",
+      "location": "Abuja"
+    },
+    {
+      "id": 8,
+      "name": "Textbook",
+      "price": 3500,
+      "vatRate": 0,
+      "category": "education",
+      "description": "University textbook",
+      "location": "Enugu"
+    },
+    {
+      "id": 9,
+      "name": "Generator (2KVA)",
+      "price": 85000,
+      "vatRate": 7.5,
+      "category": "electronics",
+      "description": "Petrol power generator",
+      "location": "Kano"
+    },
+    {
+      "id": 10,
+      "name": "Taxi Ride (10km)",
+      "price": 3000,
+      "vatRate": 0,
+      "category": "transport",
+      "description": "Intra-city taxi service",
+      "location": "Lagos"
+    }
+  ]
+}
