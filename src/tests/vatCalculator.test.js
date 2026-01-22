@@ -27,15 +27,15 @@ describe("calculateVAT utility", () => {
   });
 
   it("should calculate VAT and total for combination of products and custom items", () => {
-    const subtotal = 1000 + 500 + 200; // products + custom = 1700
+    const subtotal = 1000 + 500 + 200; 
     const result = calculateVAT(subtotal);
 
     expect(result.vat).toBeCloseTo(127.5);
-    expect(result.total).toBeCloseTo(1827.5); // fixed
+    expect(result.total).toBeCloseTo(1827.5);
   });
 
   it("should return 0 VAT and total for 0 subtotal", () => {
-    const result = calculateVAT(0); // now allowed
+    const result = calculateVAT(0); 
     expect(result.vat).toBe(0);
     expect(result.total).toBe(0);
   });

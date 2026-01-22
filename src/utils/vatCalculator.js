@@ -1,4 +1,3 @@
-// Pure utility functions - no JSX, no React
 export const calculateVAT = (price, vatRate = 7.5) => {
   if (price < 0 || isNaN(price)) {
     throw new Error("Enter a valid price");

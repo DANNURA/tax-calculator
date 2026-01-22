@@ -24,14 +24,14 @@ export default function App() {
 
   // Add selected product
   const handleSelectProduct = (e) => {
-    const id = e.target.value; // keep as string
+    const id = e.target.value;
     if (!id) return;
 
-    const product = products.find((p) => p.id.toString() === id); // match string
+    const product = products.find((p) => p.id.toString() === id); 
     if (product && !selectedProducts.some((p) => p.id.toString() === id)) {
       setSelectedProducts([
         ...selectedProducts,
-        { ...product, price: Number(product.price) }, // ensure numeric price
+        { ...product, price: Number(product.price) },
       ]);
     }
   };
@@ -76,7 +76,7 @@ export default function App() {
       return;
     }
 
-    setError(""); // clear previous errors
+    setError("");
 
     const { vat: calculatedVat, total: totalWithVat } = calculateVAT(subtotal);
     setVat(calculatedVat);
