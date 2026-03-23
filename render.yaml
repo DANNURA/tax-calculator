@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: tax-calculator-api
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm run mock-api
+    autoDeploy: true
+
+  - type: static
+    name: tax-calculator-web
+    env: static
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://tax-calculator-api.onrender.com
