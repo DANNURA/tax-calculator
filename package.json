@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "start": "json-server mock-api/db.json --port ${PORT:-3001}",
     "mock-api": "json-server mock-api/db.json --port ${PORT:-3001}",
     "dev": "vite",
     "build": "vite build",
