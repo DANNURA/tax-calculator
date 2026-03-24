@@ -4,7 +4,7 @@ services:
     env: node
     plan: free
     buildCommand: npm install
-    startCommand: npm run mock-api
+    startCommand: npm run start
     autoDeploy: true
 
   - type: static

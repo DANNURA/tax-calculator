@@ -22,12 +22,12 @@ This project is ready to deploy on Render with the provided `render.yaml`.
 1. Push the repo to GitHub (or GitLab).
 2. In Render, click New +, then choose "Blueprint" and select your repo.
 3. Render will create two services. Names:
-`tax-calculator-api` (json-server on a free web service)
+`tax-calculator-api` (Node backend on a free web service)
 `tax-calculator-web` (static Vite site)
 4. After the first deploy, confirm the API URL.
 If you rename the API service, update `VITE_API_BASE_URL` in the web
 service env vars to match `https://<your-api-service>.onrender.com`.
 
-Local dev still uses the mock API:
-`npm run mock-api`
+Local dev uses the backend API:
+`npm run api`
 `npm run dev`
