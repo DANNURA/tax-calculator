@@ -3,8 +3,8 @@ export default function VatResult({ vat, total }) {
 
   return (
     <div className="result-card">
-      <p>VAT (7.5%): ₦{vat.toFixed(2)}</p>
-      <p>Total Payable: ₦{total.toFixed(2)}</p>
+      <p>VAT (7.5%): N{vat.toFixed(2)}</p>
+      <p>Total Payable: N{total.toFixed(2)}</p>
     </div>
   );
 }

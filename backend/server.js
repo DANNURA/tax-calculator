@@ -1,64 +1,22 @@
-import http from "node:http";
-import { readFile } from "node:fs/promises";
-import { URL } from "node:url";
+import { createApp } from "./src/app.js";
+import { closeDbConnection, connectDb, seedProductsIfEmpty } from "./src/config/db.js";
+import { env } from "./src/config/env.js";
 
-const port = Number(process.env.PORT) || 3001;
-const dbPath = new URL("./db.json", import.meta.url);
+await connectDb();
+await seedProductsIfEmpty();
 
-const sendJson = (res, statusCode, body) => {
-  const payload = JSON.stringify(body);
-  res.writeHead(statusCode, {
-    "Content-Type": "application/json",
-    "Content-Length": Buffer.byteLength(payload),
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
-  });
-  res.end(payload);
-};
-
-const sendText = (res, statusCode, body) => {
-  res.writeHead(statusCode, {
-    "Content-Type": "text/plain",
-    "Content-Length": Buffer.byteLength(body),
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
-  });
-  res.end(body);
-};
-
-const server = http.createServer(async (req, res) => {
-  if (!req.url) {
-    sendText(res, 400, "Bad Request");
-    return;
-  }
-
-  if (req.method === "OPTIONS") {
-    res.writeHead(204, {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET,OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-    });
-    res.end();
-    return;
-  }
-
-  const requestUrl = new URL(req.url, `http://${req.headers.host}`);
-  if (req.method === "GET" && requestUrl.pathname === "/products") {
-    try {
-      const file = await readFile(dbPath, "utf8");
-      const data = JSON.parse(file);
-      sendJson(res, 200, data.products ?? []);
-    } catch (error) {
-      sendJson(res, 500, { error: "Failed to load products" });
-    }
-    return;
-  }
-
-  sendText(res, 404, "Not Found");
+const app = await createApp();
+const server = app.listen(env.port, () => {
+  const mode = env.isProduction ? "production" : "development";
+  console.log(`Backend server running in ${mode} on http://localhost:${env.port}`);
 });
 
-server.listen(port, () => {
-  console.log(`API running on http://localhost:${port}`);
-});
+const shutdown = () => {
+  server.close(async () => {
+    await closeDbConnection();
+    process.exit(0);
+  });
+};
+
+process.on("SIGINT", shutdown);
+process.on("SIGTERM", shutdown);

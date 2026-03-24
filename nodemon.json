@@ -1,0 +1,6 @@
+{
+  "watch": ["backend", ".env"],
+  "ext": "js,json,env",
+  "ignore": ["dist", "node_modules"],
+  "exec": "node backend/server.js"
+}

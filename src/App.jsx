@@ -1,180 +1,143 @@
 import React, { useEffect, useState } from "react";
-import { fetchProducts } from "./api/productApi";
-import { calculateVAT } from "./utils/vatCalculator";
+import { ApiClientError } from "./api/apiClient";
+import { calculateVat, fetchProducts } from "./api/productApi";
+import VatResult from "./components/VatResult";
 
 export default function App() {
   const [products, setProducts] = useState([]);
-  const [selectedProducts, setSelectedProducts] = useState([]);
-  const [customItems, setCustomItems] = useState([]);
-  const [newItemName, setNewItemName] = useState("");
-  const [newItemPrice, setNewItemPrice] = useState("");
+  const [selectedProductName, setSelectedProductName] = useState("");
+  const [price, setPrice] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [calculating, setCalculating] = useState(false);
   const [error, setError] = useState("");
   const [vat, setVat] = useState(null);
   const [total, setTotal] = useState(null);
 
-  // Fetch products on mount
   useEffect(() => {
-    fetchProducts()
-      .then(setProducts)
-      .catch((err) => {
-        console.error(err);
-        setError("Failed to fetch products");
-      });
+    const loadProducts = async () => {
+      setLoading(true);
+
+      try {
+        const data = await fetchProducts();
+        setProducts(data);
+        setError("");
+      } catch (fetchError) {
+        console.error(fetchError);
+        setError(
+          fetchError instanceof ApiClientError
+            ? fetchError.message
+            : "Failed to fetch products",
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadProducts();
   }, []);
 
-  // Add selected product
-  const handleSelectProduct = (e) => {
-    const id = e.target.value;
-    if (!id) return;
+  const handleSelectProduct = (event) => {
+    const productName = event.target.value;
+    setSelectedProductName(productName);
 
-    const product = products.find((p) => p.id.toString() === id); 
-    if (product && !selectedProducts.some((p) => p.id.toString() === id)) {
-      setSelectedProducts([
-        ...selectedProducts,
-        { ...product, price: Number(product.price) },
-      ]);
-    }
-  };
-
-  // Remove selected product
-  const removeSelectedProduct = (id) => {
-    setSelectedProducts(selectedProducts.filter((p) => p.id !== id));
-  };
-
-  // Add custom item
-  const addCustomItem = () => {
-    if (!newItemName || !newItemPrice) {
-      setError("Please enter valid name and price");
+    const selectedProduct = products.find((product) => product.name === productName);
+    if (!selectedProduct) {
       return;
     }
-    setCustomItems([
-      ...customItems,
-      { id: Date.now(), name: newItemName, price: Number(newItemPrice) },
-    ]);
-    setNewItemName("");
-    setNewItemPrice("");
+
+    setPrice(String(selectedProduct.price));
+    setVat(null);
+    setTotal(null);
     setError("");
   };
 
-  // Remove custom item
-  const removeCustomItem = (id) => {
-    setCustomItems(customItems.filter((item) => item.id !== id));
+  const handleManualPriceChange = (event) => {
+    setPrice(event.target.value);
+    setSelectedProductName("");
+    setVat(null);
+    setTotal(null);
+    setError("");
   };
 
-  // Calculate VAT
-  const handleCalculateVAT = () => {
-    const subtotal =
-      selectedProducts.reduce((sum, i) => sum + Number(i.price), 0) +
-      customItems.reduce((sum, i) => sum + Number(i.price), 0);
+  const handleCalculateVat = async () => {
+    const trimmedPrice = price.trim();
+    const numericPrice = Number(trimmedPrice);
 
-    if (subtotal === 0) {
-      setError(
-        "Please select a product or add a custom item before calculating VAT"
-      );
+    if (!trimmedPrice) {
+      setError("Price is required");
       setVat(null);
       setTotal(null);
       return;
     }
 
+    if (Number.isNaN(numericPrice) || numericPrice <= 0) {
+      setError("Price must be greater than zero");
+      setVat(null);
+      setTotal(null);
+      return;
+    }
+
+    setCalculating(true);
     setError("");
 
-    const { vat: calculatedVat, total: totalWithVat } = calculateVAT(subtotal);
-    setVat(calculatedVat);
-    setTotal(totalWithVat);
+    try {
+      const result = await calculateVat(numericPrice);
+      setVat(result.vat);
+      setTotal(result.total);
+    } catch (calculationError) {
+      console.error(calculationError);
+      setError(
+        calculationError instanceof ApiClientError
+          ? calculationError.message
+          : "Failed to calculate VAT",
+      );
+      setVat(null);
+      setTotal(null);
+    } finally {
+      setCalculating(false);
+    }
   };
 
   return (
     <div style={{ padding: "2rem" }}>
       <h1>VAT Calculator</h1>
 
-      {/* Selectable Products */}
-      <div style={{ marginBottom: "2rem" }}>
-        <h2>Selectable Products</h2>
-        <select onChange={handleSelectProduct} defaultValue="">
-          <option value="">-- Select product --</option>
-          {products.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name} – ₦{p.price.toFixed(2)}
-            </option>
-          ))}
-        </select>
-
-        <ul>
-          {selectedProducts.map((p) => (
-            <li
-              key={p.id}
-              style={{ display: "flex", gap: "1rem", alignItems: "center" }}
-            >
-              <span>
-                {p.name} – ₦{p.price.toFixed(2)}
-              </span>
-              <button
-                style={{
-                  background: "red",
-                  color: "white",
-                  border: "none",
-                  cursor: "pointer",
-                }}
-                onClick={() => removeSelectedProduct(p.id)}
-              >
-                Remove
-              </button>
-            </li>
-          ))}
-        </ul>
+      <div style={{ marginBottom: "1.5rem" }}>
+        <h2>Products</h2>
+        {loading ? (
+          <p>Loading products...</p>
+        ) : (
+          <select onChange={handleSelectProduct} value={selectedProductName}>
+            <option value="">-- Select product --</option>
+            {products.map((product) => (
+              <option key={product.name} value={product.name}>
+                {product.name} - N{Number(product.price).toFixed(2)}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
-      {/* Custom Items */}
-      <div style={{ marginBottom: "2rem" }}>
-        <h2>Custom Items</h2>
-        {customItems.map((item) => (
-          <div
-            key={item.id}
-            style={{ display: "flex", gap: "1rem", alignItems: "center" }}
-          >
-            <span>
-              {item.name} – ₦{item.price.toFixed(2)}
-            </span>
-            <button
-              style={{
-                background: "red",
-                color: "white",
-                border: "none",
-                cursor: "pointer",
-              }}
-              onClick={() => removeCustomItem(item.id)}
-            >
-              Remove
-            </button>
-          </div>
-        ))}
-
-        <input
-          type="text"
-          placeholder="Item Name"
-          value={newItemName}
-          onChange={(e) => setNewItemName(e.target.value)}
-        />
+      <div style={{ marginBottom: "1.5rem" }}>
+        <h2>Manual Input</h2>
         <input
           type="number"
-          placeholder="Price"
-          value={newItemPrice}
-          onChange={(e) => setNewItemPrice(e.target.value)}
+          placeholder="Enter custom price"
+          value={price}
+          onChange={handleManualPriceChange}
+          min="0"
+          step="0.01"
         />
-        <button onClick={addCustomItem}>Add Item</button>
+        <p>Entering a custom price overrides the selected product price.</p>
       </div>
 
-      {/* Calculate VAT */}
-      <button onClick={handleCalculateVAT}>Calculate VAT</button>
+      <button onClick={handleCalculateVat} disabled={loading || calculating}>
+        {calculating ? "Calculating..." : "Calculate VAT"}
+      </button>
 
       {error && <p style={{ color: "red" }}>{error}</p>}
 
-      {vat != null && total != null && (
-        <div style={{ marginTop: "1rem" }}>
-          <p>VAT (7.5%): ₦{vat.toFixed(2)}</p>
-          <p>Total Payable: ₦{total.toFixed(2)}</p>
-        </div>
-      )}
+      <VatResult vat={vat} total={total} />
     </div>
   );
 }
